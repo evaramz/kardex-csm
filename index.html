@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kárdex de Personal — Clínica Santa María</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f5;--bg3:#ebebeb;
+  --text:#1a1a1a;--text2:#555;--text3:#888;
+  --border:#e0e0e0;--border2:#ccc;
+  --blue:#1a56b0;--blue-bg:#e8f0fb;--blue-text:#1a56b0;
+  --green:#1a6b3a;--green-bg:#e8f5ee;--green-text:#1a6b3a;
+  --red:#8b0000;--red-bg:#fce8e8;--red-text:#8b0000;
+  --orange:#8b4500;--orange-bg:#fff3e0;--orange-text:#8b4500;
+  --radius:8px;--radius-lg:12px;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1a1a1a;--bg2:#242424;--bg3:#2e2e2e;
+    --text:#e8e8e8;--text2:#aaa;--text3:#777;
+    --border:#333;--border2:#444;
+    --blue:#4a90d9;--blue-bg:#1a2a3a;--blue-text:#7ab5f0;
+    --green:#4a9a6a;--green-bg:#1a2e22;--green-text:#7acc9a;
+    --red:#c05050;--red-bg:#2e1a1a;--red-text:#f09090;
+    --orange:#c08030;--orange-bg:#2e2010;--orange-text:#f0b060;
+  }
+}
+body{font-family:system-ui,-apple-system,sans-serif;font-size:14px;background:var(--bg3);color:var(--text);min-height:100vh}
+.topbar{background:var(--blue);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100}
+.topbar h1{font-size:16px;font-weight:600;flex:1}
+.topbar .sync{font-size:12px;opacity:0.8;display:flex;align-items:center;gap:5px}
+.sync.ok{color:#7affb0}.sync.err{color:#ffaaaa}.sync.loading{color:#ffd080}
+nav{display:flex;gap:2px;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--border);overflow-x:auto}
+.nav-btn{padding:10px 16px;font-size:13px;border:none;background:transparent;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;white-space:nowrap}
+.nav-btn.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:500}
+.nav-btn:hover{background:var(--bg2)}
+.tab{display:none;padding:16px;max-width:1200px;margin:0 auto}.tab.active{display:block}
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;margin-bottom:12px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:14px}
+.metric{background:var(--bg2);border-radius:var(--radius);padding:10px 12px;text-align:center}
+.metric-val{font-size:24px;font-weight:600;line-height:1.2}
+.metric-lbl{font-size:11px;color:var(--text3);margin-top:2px}
+.ok .metric-val{color:var(--green)}
+.warn .metric-val{color:var(--orange)}
+.danger .metric-val{color:var(--red)}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
+.b-ok{background:var(--green-bg);color:var(--green-text)}
+.b-warn{background:var(--orange-bg);color:var(--orange-text)}
+.b-danger{background:var(--red-bg);color:var(--red-text)}
+.b-info{background:var(--blue-bg);color:var(--blue-text)}
+.b-neutral{background:var(--bg3);color:var(--text3)}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{background:var(--bg2);font-weight:600;font-size:11px;padding:8px 8px;text-align:left;border-bottom:1px solid var(--border);color:var(--text3)}
+.tbl td{padding:8px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--bg2)}
+.sec{font-size:12px;font-weight:600;color:var(--text3);margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border);margin-top:4px}
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12px;color:var(--text2);margin-bottom:4px;font-weight:500}
+.field input,.field select,.field textarea{width:100%;padding:7px 10px;font-size:13px;border:1px solid var(--border2);border-radius:var(--radius);background:var(--bg);color:var(--text)}
+.field textarea{resize:vertical;min-height:70px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{padding:7px 14px;font-size:13px;border:1px solid var(--border2);border-radius:var(--radius);background:transparent;cursor:pointer;color:var(--text)}
+button:hover{background:var(--bg2)}
+.btn-primary{background:var(--blue-bg);color:var(--blue-text);border-color:var(--blue);font-weight:500}
+.btn-success{background:var(--green-bg);color:var(--green-text);border-color:var(--green);font-weight:500}
+.btn-danger{background:var(--red-bg);color:var(--red-text);border-color:var(--red)}
+.alert{padding:10px 12px;border-radius:var(--radius);font-size:12px;margin-bottom:8px;border-left:3px solid}
+.a-ok{background:var(--green-bg);color:var(--green-text);border-color:var(--green)}
+.a-warn{background:var(--orange-bg);color:var(--orange-text);border-color:var(--orange)}
+.a-danger{background:var(--red-bg);color:var(--red-text);border-color:var(--red)}
+.a-info{background:var(--blue-bg);color:var(--blue-text);border-color:var(--blue)}
+.doc-preview{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px;font-size:12px;line-height:1.8;white-space:pre-wrap;font-family:monospace;max-height:360px;overflow-y:auto}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--blue-bg);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--blue-text);flex-shrink:0}
+.person-row{display:flex;align-items:center;gap:8px}
+.sem-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.sem{border-radius:var(--radius);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;border:1px solid transparent}
+.sem-ok{background:var(--green-bg);border-color:var(--green)}
+.sem-warn{background:var(--orange-bg);border-color:var(--orange)}
+.sem-danger{background:var(--red-bg);border-color:var(--red)}
+.sem-neutral{background:var(--bg2);border-color:var(--border)}
+.sem-lbl{font-size:12px;font-weight:500}
+.sem-ok .sem-lbl{color:var(--green-text)}
+.sem-warn .sem-lbl{color:var(--orange-text)}
+.sem-danger .sem-lbl{color:var(--red-text)}
+.sem-neutral .sem-lbl{color:var(--text3)}
+.sem-val{font-size:20px;font-weight:700}
+.sem-ok .sem-val{color:var(--green-text)}
+.sem-warn .sem-val{color:var(--orange-text)}
+.sem-danger .sem-val{color:var(--red-text)}
+.sem-sub{font-size:10px;opacity:0.75;margin-top:1px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+.dot-ok{background:var(--green)}
+.dot-warn{background:var(--orange)}
+.dot-danger{background:var(--red)}
+.pcard{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 14px;cursor:pointer;transition:border-color 0.15s;margin-bottom:0}
+.pcard:hover{border-color:var(--border2)}
+.pcard.alerta{border-left:3px solid var(--red)}
+.pcard.aviso{border-left:3px solid var(--orange)}
+.pcard.bien{border-left:3px solid var(--green)}
+.mini-sem{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.chip{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:600;white-space:nowrap}
+.chip-ok{background:var(--green-bg);color:var(--green-text)}
+.chip-warn{background:var(--orange-bg);color:var(--orange-text)}
+.chip-danger{background:var(--red-bg);color:var(--red-text)}
+.chip-neutral{background:var(--bg3);color:var(--text3)}
+.pcards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--green);color:#fff;padding:10px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none}
+.toast.show{opacity:1}
+@media(max-width:600px){.row2,.row3{grid-template-columns:1fr}.sem-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <i class="ti ti-building-hospital" style="font-size:20px"></i>
+  <h1>Clínica Santa María — Kárdex de Personal</h1>
+  <div class="sync" id="sync-status"><span class="spinner"></span> Conectando...</div>
+</div>
+
+<nav id="nav">
+  <button class="nav-btn active" onclick="showTab('resumen',this)"><i class="ti ti-layout-dashboard"></i> Panel general</button>
+  <button class="nav-btn" onclick="showTab('kardex',this)"><i class="ti ti-user"></i> Kárdex individual</button>
+  <button class="nav-btn" onclick="showTab('documentos',this)"><i class="ti ti-file-text"></i> Documentos</button>
+  <button class="nav-btn" onclick="showTab('historial',this)"><i class="ti ti-history"></i> Historial</button>
+</nav>
+
+<div id="tab-resumen" class="tab active"></div>
+<div id="tab-kardex" class="tab"></div>
+<div id="tab-documentos" class="tab"></div>
+<div id="tab-historial" class="tab"></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs, onSnapshot, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyC5jV-UNosKJBLpHCVEghBmLZXJJr2VWhc",
+  authDomain: "kardex-csm.firebaseapp.com",
+  projectId: "kardex-csm",
+  storageBucket: "kardex-csm.firebasestorage.app",
+  messagingSenderId: "667439143075",
+  appId: "1:667439143075:web:09ffdb47ca2d37790f4716"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const PERSONAL = [
+  {id:"p01",nombre:"Ma. de los Ángeles Luján Bracamontes",puesto:"Enfermera General",inicio:"2022-01-15"},
+  {id:"p02",nombre:"Sofía Antonio Velasco",puesto:"Enfermera General",inicio:"2023-03-01"},
+  {id:"p03",nombre:"Olga Tabera Jiménez",puesto:"Enfermera General",inicio:"2021-06-10"},
+  {id:"p04",nombre:"Maricela Solís Mejía",puesto:"Enfermera General",inicio:"2022-09-05"},
+  {id:"p05",nombre:"Edith Raquel García Gómez",puesto:"Enfermera General",inicio:"2023-11-20"},
+  {id:"p06",nombre:"Alyn Aguilar Macías",puesto:"Enfermera General",inicio:"2024-02-01"},
+  {id:"p07",nombre:"Marisol Zepeda Santiago",puesto:"Recepcionista",inicio:"2022-04-15"},
+  {id:"p08",nombre:"Maricela García Ponce de León",puesto:"Recepcionista",inicio:"2023-07-01"},
+  {id:"p09",nombre:"Alicia Montoya González",puesto:"Recepcionista",inicio:"2021-12-01"},
+  {id:"p10",nombre:"Jessica Lizbeth Mendoza Ruiz",puesto:"Recepcionista",inicio:"2024-01-08"},
+  {id:"p11",nombre:"Elizabeth Sarahí Bautista Cruz",puesto:"Administ. de Farmacia",inicio:"2021-03-20"},
+  {id:"p12",nombre:"Ilse Flor Hernández Aguilar",puesto:"Limpieza y Ropería",inicio:"2022-08-15"},
+  {id:"p13",nombre:"Elizabeth Cruz Mandujano",puesto:"Limpieza y Cocina",inicio:"2023-05-01"},
+  {id:"p14",nombre:"Alejandra Morales",puesto:"Gerente Administrativa",inicio:"2020-01-10"},
+  {id:"p15",nombre:"Dra. Yaira Mateos",puesto:"Médico(a) General",inicio:"2023-09-01"},
+  {id:"p16",nombre:"Dra. Delia Ruiz Burciaga",puesto:"Dirección Médica",inicio:"2019-01-01"},
+  {id:"p17",nombre:"Lic. Eva Ramírez Ruíz",puesto:"Dirección General",inicio:"2019-01-01"},
+];
+
+function initK(){
+  return {tolerancias:0,retardos:0,retardosBim:0,faltasJust:0,faltasInjust:0,
+    faltasSinAviso:0,permisosUsados:0,ajusteHora:0,diasVac:6,diasVacTomados:0,
+    amonestaciones:0,actas:0,retroalimentaciones:0,eval1:"",eval2:"",
+    reconocimientos:0,diasLibres:0};
+}
+
+let STATE = {};
+let DOCS = [];
+let selId = null;
+let docPersonId = null;
+let docTipo = "retroalimentacion";
+let docActual = null;
+let unsubscribes = [];
+
+function setSyncStatus(status, msg){
+  const el = document.getElementById("sync-status");
+  el.className = "sync " + status;
+  if(status === "loading") el.innerHTML = `<span class="spinner"></span> ${msg}`;
+  else if(status === "ok") el.innerHTML = `<i class="ti ti-cloud-check"></i> ${msg}`;
+  else el.innerHTML = `<i class="ti ti-cloud-off"></i> ${msg}`;
+}
+
+async function initFirestore(){
+  setSyncStatus("loading","Conectando a Firebase...");
+  try {
+    for(const p of PERSONAL){
+      const ref = doc(db,"kardex",p.id);
+      const snap = await getDoc(ref);
+      if(!snap.exists()) await setDoc(ref, initK());
+    }
+    const docsSnap = await getDocs(collection(db,"documentos"));
+    DOCS = [];
+    docsSnap.forEach(d => DOCS.push({fbId: d.id, ...d.data()}));
+    DOCS.sort((a,b) => (a.ts||0)-(b.ts||0));
+
+    // Escuchar cambios en tiempo real
+    for(const p of PERSONAL){
+      const ref = doc(db,"kardex",p.id);
+      const unsub = onSnapshot(ref, snap => {
+        if(snap.exists()){ STATE[p.id] = snap.data(); renderResumen(); }
+      });
+      unsubscribes.push(unsub);
+    }
+    const docsUnsub = onSnapshot(collection(db,"documentos"), snap => {
+      DOCS = [];
+      snap.forEach(d => DOCS.push({fbId: d.id, ...d.data()}));
+      DOCS.sort((a,b) => (a.ts||0)-(b.ts||0));
+      if(document.getElementById("tab-historial").classList.contains("active")) renderHistorial();
+    });
+    unsubscribes.push(docsUnsub);
+
+    // Cargar estado inicial
+    for(const p of PERSONAL){
+      const ref = doc(db,"kardex",p.id);
+      const snap = await getDoc(ref);
+      STATE[p.id] = snap.exists() ? snap.data() : initK();
+    }
+    setSyncStatus("ok","Sincronizado");
+    renderResumen();
+  } catch(e){
+    setSyncStatus("err","Sin conexión — " + e.message);
+    PERSONAL.forEach(p => { STATE[p.id] = initK(); });
+    renderResumen();
+  }
+}
+
+async function updateField(id, field, val){
+  STATE[id][field] = val;
+  renderResumen();
+  try {
+    await setDoc(doc(db,"kardex",id), STATE[id]);
+    showToast("Guardado");
+  } catch(e){ setSyncStatus("err","Error al guardar"); }
+}
+
+function initials(n){ return n.split(" ").filter(Boolean).slice(0,2).map(x=>x[0]).join("").toUpperCase(); }
+function todayISO(){ return new Date().toISOString().split("T")[0]; }
+function fmtDate(iso){ return iso ? new Date(iso+"T12:00:00").toLocaleDateString("es-MX",{year:"numeric",month:"long",day:"numeric"}) : ""; }
+function esc(t){ return (t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function showToast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+function showTab(id, btn){
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("tab-"+id).classList.add("active");
+  if(btn) btn.classList.add("active");
+  const renders = {resumen:renderResumen,kardex:renderKardex,documentos:renderDocumentos,historial:renderHistorial};
+  renders[id] && renders[id]();
+}
+window.showTab = showTab;
+
+function promBim(id){
+  const s = STATE[id];
+  if(s.eval1!==""&&s.eval2!=="") return Math.round((parseFloat(s.eval1)+parseFloat(s.eval2))*10/2)/10;
+  return null;
+}
+function aptoRec(id){
+  const s = STATE[id]; const p = promBim(id);
+  return p===10 && s.actas===0 && (s.faltasInjust+s.faltasSinAviso)===0 && s.retardosBim<3;
+}
+function globalStatus(id){
+  const s = STATE[id];
+  if(s.actas>=2||(s.faltasInjust+s.faltasSinAviso)>=3) return "danger";
+  if(s.actas>=1||s.faltasSinAviso>=1||s.retardosBim>=3||(s.faltasInjust+s.faltasSinAviso)>=2) return "danger";
+  if(s.amonestaciones>=1||s.retardosBim>=2||s.permisosUsados>=2) return "warn";
+  if(aptoRec(id)) return "reconocimiento";
+  return "ok";
+}
+
+function semItems(id){
+  const s = STATE[id];
+  const prom = promBim(id);
+  const vacDisp = Math.max(0, s.diasVac-s.diasVacTomados);
+  const permDisp = Math.max(0, 3-s.permisosUsados);
+  const ajusteDisp = Math.max(0, 6-s.ajusteHora);
+  return [
+    {label:"Retardos (bimestre)",sublabel:"máx 3 = falta injust.",val:s.retardosBim,max:3,
+      status:s.retardosBim>=3?"danger":s.retardosBim>=2?"warn":"ok",display:`${s.retardosBim}/3`},
+    {label:"Faltas injustificadas",sublabel:"máx 3 en 30 días → rescisión",
+      val:s.faltasInjust+s.faltasSinAviso,max:3,
+      status:(s.faltasInjust+s.faltasSinAviso)>=3?"danger":(s.faltasInjust+s.faltasSinAviso)>=2?"warn":"ok",
+      display:`${s.faltasInjust+s.faltasSinAviso}/3`},
+    {label:"Permisos sin goce",sublabel:"disponibles este año",val:permDisp,max:3,
+      status:permDisp===0?"danger":permDisp===1?"warn":"ok",display:`${permDisp}/3`},
+    {label:"Días de vacaciones",sublabel:`deveng: ${s.diasVac} · tomados: ${s.diasVacTomados}`,
+      val:vacDisp,max:s.diasVac,
+      status:vacDisp===0?"danger":vacDisp<=2?"warn":"ok",display:`${vacDisp} disp.`},
+    {label:"Permisos con goce",sublabel:"fallecimiento · paternidad · titulación",
+      val:s.faltasJust,max:99,status:s.faltasJust>0?"warn":"ok",display:`${s.faltasJust} usado${s.faltasJust!==1?"s":""}`},
+    {label:"Ajuste hora entrada",sublabel:"máx 6 al año",val:ajusteDisp,max:6,
+      status:ajusteDisp===0?"danger":ajusteDisp<=2?"warn":"ok",display:`${ajusteDisp}/6`},
+    {label:"Amonestaciones",sublabel:"2 → acta administrativa",val:s.amonestaciones,max:2,
+      status:s.amonestaciones>=2?"danger":s.amonestaciones>=1?"warn":"ok",display:`${s.amonestaciones}/2`},
+    {label:"Actas administrativas",sublabel:"2 → rescisión de contrato",val:s.actas,max:2,
+      status:s.actas>=2?"danger":s.actas>=1?"warn":"ok",display:`${s.actas}/2`},
+    {label:"Retroalimentaciones",sublabel:"antecedente sin sanción",val:s.retroalimentaciones,max:99,
+      status:s.retroalimentaciones>0?"warn":"ok",display:`${s.retroalimentaciones||0}`,infoOnly:true},
+    {label:"Evaluación bimestral",sublabel:"meta: 10 para reconocimiento",
+      val:prom||0,max:10,
+      status:prom===null?"neutral":prom===10?"ok":prom>=8?"warn":"danger",
+      display:prom!==null?String(prom):"—"},
+  ];
+}
+
+function renderResumen(){
+  const el = document.getElementById("tab-resumen");
+  const alertas = PERSONAL.filter(p => globalStatus(p.id)==="danger");
+  const avisos = PERSONAL.filter(p => globalStatus(p.id)==="warn");
+  const aptos = PERSONAL.filter(p => aptoRec(p.id));
+  const totalRet = PERSONAL.reduce((a,p)=>a+STATE[p.id].retardosBim,0);
+  const totalF = PERSONAL.reduce((a,p)=>a+(STATE[p.id].faltasInjust+STATE[p.id].faltasSinAviso),0);
+
+  let h = `<div class="metrics">
+    <div class="metric"><div class="metric-val">${PERSONAL.length}</div><div class="metric-lbl">Colaboradores</div></div>
+    <div class="metric ${alertas.length>0?"danger":"ok"}"><div class="metric-val">${alertas.length}</div><div class="metric-lbl">Alerta roja</div></div>
+    <div class="metric ${avisos.length>0?"warn":"ok"}"><div class="metric-val">${avisos.length}</div><div class="metric-lbl">Atención</div></div>
+    <div class="metric ${aptos.length>0?"ok":""}"><div class="metric-val">${aptos.length}</div><div class="metric-lbl">Aptos reconocim.</div></div>
+    <div class="metric ${totalRet>0?"warn":"ok"}"><div class="metric-val">${totalRet}</div><div class="metric-lbl">Retardos bimestre</div></div>
+    <div class="metric ${totalF>0?"danger":"ok"}"><div class="metric-val">${totalF}</div><div class="metric-lbl">Faltas injust.</div></div>
+  </div>`;
+
+  if(alertas.length) h += `<div class="alert a-danger"><strong>${alertas.length} colaborador${alertas.length>1?"es requieren":"requiere"} atención disciplinaria inmediata</strong></div>`;
+  if(aptos.length) h += `<div class="alert a-ok"><strong>${aptos.length} colaborador${aptos.length>1?"es aptos":"apto"} para reconocimiento bimestral</strong></div>`;
+
+  h += `<div class="pcards-grid">`;
+  PERSONAL.forEach(p => {
+    const gs = globalStatus(p.id);
+    const items = semItems(p.id).filter(it => it.status!=="ok" || it.infoOnly&&it.val>0);
+    const cardClass = gs==="danger"?"alerta":gs==="warn"?"aviso":gs==="reconocimiento"?"bien":"";
+    h += `<div class="pcard ${cardClass}" onclick="goKardex('${p.id}')">
+      <div class="person-row">
+        <div class="avatar">${initials(p.nombre)}</div>
+        <div style="flex:1;min-width:0">
+          <div style="font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.nombre}</div>
+          <div style="font-size:11px;color:var(--text3)">${p.puesto}</div>
+        </div>
+        ${gs==="danger"?'<span class="badge b-danger"><span class="dot dot-danger"></span>Alerta</span>':gs==="warn"?'<span class="badge b-warn"><span class="dot dot-warn"></span>Atención</span>':gs==="reconocimiento"?'<span class="badge b-ok"><span class="dot dot-ok"></span>Reconocim.</span>':'<span class="badge b-ok"><span class="dot dot-ok"></span>Normal</span>'}
+      </div>
+      <div class="mini-sem">`;
+    items.forEach(it => {
+      const cls = it.status==="danger"?"chip-danger":it.status==="warn"?"chip-warn":it.infoOnly&&it.val>0?"chip-warn":"chip-ok";
+      h += `<span class="chip ${cls}">${it.label}: ${it.display}</span>`;
+    });
+    if(!items.length && !aptoRec(p.id)) h += `<span class="chip chip-neutral">Sin incidencias</span>`;
+    if(aptoRec(p.id)) h += `<span class="chip chip-ok">Apto para reconocimiento</span>`;
+    h += `</div></div>`;
+  });
+  h += `</div>`;
+  el.innerHTML = h;
+}
+window.goKardex = function(id){
+  selId = id;
+  document.querySelectorAll(".nav-btn")[1].click();
+};
+
+function renderKardex(){
+  const el = document.getElementById("tab-kardex");
+  let h = `<div class="card"><div class="sec">Seleccionar colaborador</div>
+  <div class="field"><select id="sel-p" onchange="window.selectP(this.value)">
+  <option value="">— Seleccionar —</option>`;
+  PERSONAL.forEach(p => { h += `<option value="${p.id}"${selId===p.id?" selected":""}>${p.nombre} — ${p.puesto}</option>`; });
+  h += `</select></div></div>`;
+  if(!selId){ el.innerHTML = h; return; }
+  const p = PERSONAL.find(x => x.id===selId);
+  const s = STATE[selId];
+  const items = semItems(selId);
+  const prom = promBim(selId);
+  const gs = globalStatus(selId);
+
+  h += `<div class="card">
+  <div class="person-row" style="margin-bottom:14px">
+    <div class="avatar" style="width:42px;height:42px;font-size:15px">${initials(p.nombre)}</div>
+    <div style="flex:1"><div style="font-weight:600;font-size:15px">${p.nombre}</div>
+    <div style="font-size:12px;color:var(--text3)">${p.puesto} · Ingreso: ${p.inicio}</div></div>
+    ${gs==="danger"?'<span class="badge b-danger">Alerta</span>':gs==="warn"?'<span class="badge b-warn">Atención</span>':gs==="reconocimiento"?'<span class="badge b-ok">Apto reconocim.</span>':'<span class="badge b-ok">Normal</span>'}
+  </div>
+  <div class="sec">Semáforo de indicadores</div>
+  <div class="sem-grid">`;
+
+  items.forEach(it => {
+    const cls = it.status==="danger"?"sem-danger":it.status==="warn"?"sem-warn":it.status==="neutral"?"sem-neutral":"sem-ok";
+    h += `<div class="sem ${cls}">
+      <div><div class="sem-lbl">${it.label}</div>
+      <div class="sem-sub">${it.sublabel}</div>
+      ${it.infoOnly?'<div class="sem-sub" style="font-style:italic">Sin sanción — antecedente</div>':''}
+      </div><div class="sem-val">${it.display}</div></div>`;
+  });
+  h += `</div>`;
+
+  if(aptoRec(selId)) h += `<div class="alert a-ok"><strong>Apto para reconocimiento bimestral</strong></div>`;
+  if(s.actas>=2) h += `<div class="alert a-danger"><strong>2 actas administrativas — procede rescisión (Art. 47 LFT)</strong></div>`;
+  if(s.retardosBim>=3) h += `<div class="alert a-warn">3 retardos en el bimestre: falta injustificada + pierde reconocimiento</div>`;
+  if(s.permisosUsados>=3) h += `<div class="alert a-warn">Permisos agotados — siguiente ausencia descuenta de vacaciones con prima 25%</div>`;
+
+  h += `</div><div class="card">
+  <div class="sec">Puntualidad y asistencia <span style="font-weight:400">(PPA-CSM-01)</span></div>
+  <div class="row3">
+    <div class="field"><label>Tolerancias</label><input type="number" min="0" value="${s.tolerancias}" onchange="window.upd('${selId}','tolerancias',+this.value)"></div>
+    <div class="field"><label>Retardos acumulados</label><input type="number" min="0" value="${s.retardos}" onchange="window.upd('${selId}','retardos',+this.value)"></div>
+    <div class="field"><label>Retardos este bimestre</label><input type="number" min="0" value="${s.retardosBim}" onchange="window.upd('${selId}','retardosBim',+this.value)"></div>
+  </div>
+  <div class="row3">
+    <div class="field"><label>Faltas con goce</label><input type="number" min="0" value="${s.faltasJust}" onchange="window.upd('${selId}','faltasJust',+this.value)"></div>
+    <div class="field"><label>Faltas injustificadas</label><input type="number" min="0" value="${s.faltasInjust}" onchange="window.upd('${selId}','faltasInjust',+this.value)"></div>
+    <div class="field"><label>Faltas sin aviso (×2 días)</label><input type="number" min="0" value="${s.faltasSinAviso}" onchange="window.upd('${selId}','faltasSinAviso',+this.value)"></div>
+  </div>
+  <div class="sec" style="margin-top:8px">Permisos y vacaciones <span style="font-weight:400">(PIP-CSM-01 · PIV-CSM-01)</span></div>
+  <div class="row3">
+    <div class="field"><label>Permisos sin goce usados (máx 3)</label><input type="number" min="0" max="3" value="${s.permisosUsados}" onchange="window.upd('${selId}','permisosUsados',+this.value)"></div>
+    <div class="field"><label>Ajuste hora entrada (máx 6)</label><input type="number" min="0" max="6" value="${s.ajusteHora}" onchange="window.upd('${selId}','ajusteHora',+this.value)"></div>
+    <div class="field"><label>Días vacaciones devengados</label><input type="number" min="0" value="${s.diasVac}" onchange="window.upd('${selId}','diasVac',+this.value)"></div>
+  </div>
+  <div class="row3">
+    <div class="field"><label>Días vacaciones tomados</label><input type="number" min="0" value="${s.diasVacTomados}" onchange="window.upd('${selId}','diasVacTomados',+this.value)"></div>
+    <div class="field"><label>Días libres de reconocimiento</label><input type="number" min="0" value="${s.diasLibres}" onchange="window.upd('${selId}','diasLibres',+this.value)"></div>
+    <div class="field"><label>Reconocimientos otorgados</label><input type="number" min="0" value="${s.reconocimientos}" onchange="window.upd('${selId}','reconocimientos',+this.value)"></div>
+  </div>
+  <div class="sec" style="margin-top:8px">Disciplina <span style="font-weight:400">(RIT-CSM-01 Cap. XII)</span></div>
+  <div class="row3">
+    <div class="field"><label>Amonestaciones</label><input type="number" min="0" value="${s.amonestaciones}" onchange="window.upd('${selId}','amonestaciones',+this.value)"></div>
+    <div class="field"><label>Actas administrativas</label><input type="number" min="0" value="${s.actas}" onchange="window.upd('${selId}','actas',+this.value)"></div>
+    <div class="field"><label>Retroalimentaciones</label><input type="number" min="0" value="${s.retroalimentaciones||0}" onchange="window.upd('${selId}','retroalimentaciones',+this.value)"><div style="font-size:10px;color:var(--text3);margin-top:2px">Antecedente sin sanción</div></div>
+  </div>
+  <div class="sec" style="margin-top:8px">Evaluación bimestral <span style="font-weight:400">(PED-CSM-01)</span></div>
+  <div class="row3">
+    <div class="field"><label>Evaluación mes 1</label><input type="number" min="6" max="10" step="0.1" value="${s.eval1}" onchange="window.upd('${selId}','eval1',this.value)"></div>
+    <div class="field"><label>Evaluación mes 2</label><input type="number" min="6" max="10" step="0.1" value="${s.eval2}" onchange="window.upd('${selId}','eval2',this.value)"></div>
+    <div class="field"><label>Promedio</label><div style="font-size:22px;font-weight:700;padding:5px 0;color:${prom===10?"var(--green)":prom!==null&&prom<8?"var(--red)":"var(--text)"}">${prom!==null?prom:"—"}</div></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn-success" onclick="window.goDoc('${p.id}','retroalimentacion')"><i class="ti ti-bulb"></i> Retroalimentación</button>
+    <button class="btn-primary" onclick="window.goDoc('${p.id}','amonestacion')"><i class="ti ti-alert-triangle"></i> Amonestación</button>
+    <button class="btn-primary" onclick="window.goDoc('${p.id}','acta')"><i class="ti ti-file-invoice"></i> Acta administrativa</button>
+    <button onclick="window.goDoc('${p.id}','reconocimiento')"><i class="ti ti-star"></i> Reconocimiento</button>
+    <button onclick="window.goDoc('${p.id}','carta_compromiso')"><i class="ti ti-file-description"></i> Carta compromiso</button>
+    <button onclick="window.goDoc('${p.id}','vacaciones')"><i class="ti ti-beach"></i> Vacaciones</button>
+    <button onclick="window.goDoc('${p.id}','permiso')"><i class="ti ti-calendar-check"></i> Permiso</button>
+    <button class="btn-danger" onclick="window.goDoc('${p.id}','rescision')"><i class="ti ti-x"></i> Rescisión</button>
+  </div></div>`;
+  el.innerHTML = h;
+}
+
+window.selectP = function(id){ selId = id||null; renderKardex(); };
+window.upd = function(id,f,v){ updateField(id,f,v); };
+
+window.goDoc = function(id,tipo){
+  docPersonId = id; docTipo = tipo;
+  document.querySelectorAll(".nav-btn")[2].click();
+};
+
+const TIPOS_DOC = [
+  {val:"retroalimentacion",label:"Retroalimentación institucional",icon:"ti-bulb"},
+  {val:"amonestacion",label:"Amonestación verbal",icon:"ti-alert-triangle"},
+  {val:"acta",label:"Acta administrativa",icon:"ti-file-invoice"},
+  {val:"carta_compromiso",label:"Carta compromiso",icon:"ti-file-description"},
+  {val:"reconocimiento",label:"Constancia de reconocimiento",icon:"ti-star"},
+  {val:"rescision",label:"Aviso de rescisión",icon:"ti-x"},
+  {val:"vacaciones",label:"Autorización de vacaciones",icon:"ti-beach"},
+  {val:"permiso",label:"Autorización de permiso",icon:"ti-calendar-check"},
+];
+
+function renderDocumentos(){
+  const el = document.getElementById("tab-documentos");
+  let h = `<div class="card"><div class="sec">Tipo de documento</div>
+  <div class="btn-row" style="flex-wrap:wrap;margin-bottom:12px">`;
+  TIPOS_DOC.forEach(t => {
+    const active = docTipo===t.val;
+    const isRetro = t.val==="retroalimentacion";
+    h += `<button onclick="window.setTipo('${t.val}')" class="${active?(isRetro?"btn-success":"btn-primary"):""}">
+      <i class="ti ${t.icon}"></i> ${t.label}</button>`;
+  });
+  h += `</div>
+  <div class="row2">
+    <div class="field"><label>Colaborador</label><select id="dp" onchange="docPersonId=this.value||null;renderDocumentos()">
+    <option value="">— Seleccionar —</option>`;
+  PERSONAL.forEach(p => { h += `<option value="${p.id}"${docPersonId===p.id?" selected":""}>${p.nombre}</option>`; });
+  h += `</select></div>
+  <div class="field"><label>Fecha</label><input type="date" id="doc-fecha" value="${todayISO()}"></div>
+  </div></div>`;
+  const p = docPersonId ? PERSONAL.find(x=>x.id===docPersonId) : null;
+  if(p) h += buildForm(p);
+  el.innerHTML = h;
+}
+
+window.setTipo = function(t){ docTipo=t; renderDocumentos(); };
+
+function gv(id){ const e=document.getElementById(id); return e?e.value.trim():""; }
+
+function buildForm(p){
+  const s = STATE[p.id];
+  let h = `<div class="card">`;
+  if(docTipo==="retroalimentacion"){
+    h += `<div class="alert a-info" style="margin-bottom:12px">Documento informativo y educativo. No constituye sanción. Queda registrado como antecedente de acompañamiento.</div>
+    <div class="field"><label>Área de oportunidad</label><select id="ret-area">
+      <option>Trato y comunicación con compañeros</option>
+      <option>Actitud hacia el trabajo y las tareas asignadas</option>
+      <option>Puntualidad y presentación personal</option>
+      <option>Uso adecuado de recursos e instalaciones</option>
+      <option>Disposición hacia el trabajo en equipo</option>
+      <option>Alineación con los valores del Código de Ética</option>
+      <option>Cuidado del entorno de trabajo y limpieza del área</option>
+      <option>Comunicación con pacientes y familiares</option>
+      <option>Uso de dispositivos personales durante la jornada</option>
+      <option>Otra área de oportunidad</option>
+    </select></div>
+    <div class="field"><label>Situación observada (objetiva, sin juicios)</label><textarea id="ret-obs" placeholder="Describe con hechos concretos..."></textarea></div>
+    <div class="field"><label>Expectativa institucional</label><textarea id="ret-expect" placeholder="Qué se espera según el Código de Ética..."></textarea></div>
+    <div class="field"><label>Recomendación específica</label><textarea id="ret-recom" placeholder="Qué se recomienda hacer diferente..."></textarea></div>
+    <div class="row2">
+      <div class="field"><label>Política de referencia</label><input type="text" id="ret-politica" value="CCE-CSM-02"></div>
+      <div class="field"><label>Quien entrega</label><input type="text" id="ret-quien" placeholder="Nombre y puesto"></div>
+    </div>`;
+  } else if(docTipo==="amonestacion"){
+    h += `<div class="field"><label>Descripción de la falta</label><textarea id="doc-falta"></textarea></div>
+    <div class="row2">
+      <div class="field"><label>Política / Artículo</label><input type="text" id="doc-politica" value="RIT-CSM-01"></div>
+      <div class="field"><label>Incidencia</label><select id="doc-vez"><option>Primera vez</option><option>Segunda vez (reincidencia)</option></select></div>
+    </div>
+    <div class="field"><label>Evaluador / Jefe directo</label><input type="text" id="doc-eval"></div>`;
+  } else if(docTipo==="acta"){
+    h += `<div class="field"><label>Descripción detallada de la falta</label><textarea id="doc-falta" style="min-height:90px"></textarea></div>
+    <div class="row2">
+      <div class="field"><label>Política / Artículo LFT</label><input type="text" id="doc-politica" value="RIT-CSM-01 / Art. 47 LFT"></div>
+      <div class="field"><label>Nivel</label><select id="doc-nivel"><option>Primera falta grave</option><option>Reincidencia en falta grave</option><option>Falta muy grave</option></select></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Quien aplica</label><input type="text" id="doc-eval"></div>
+      <div class="field"><label>Testigo</label><input type="text" id="doc-testigo"></div>
+    </div>
+    <div class="field"><label>Compromisos del trabajador</label><textarea id="doc-compromiso"></textarea></div>`;
+  } else if(docTipo==="carta_compromiso"){
+    h += `<div class="field"><label>Conducta a corregir</label><textarea id="doc-falta"></textarea></div>
+    <div class="field"><label>Compromisos específicos</label><textarea id="doc-compromiso" style="min-height:80px" placeholder="1. ...&#10;2. ..."></textarea></div>
+    <div class="row2">
+      <div class="field"><label>Plazo</label><input type="text" id="doc-plazo" value="30 días naturales"></div>
+      <div class="field"><label>Consecuencia si se incumple</label><input type="text" id="doc-consecuencia" value="Rescisión conforme al Art. 47 LFT"></div>
+    </div>`;
+  } else if(docTipo==="reconocimiento"){
+    h += `${aptoRec(p.id)?'<div class="alert a-ok">Promedio bimestral: 10 — apto para reconocimiento</div>':'<div class="alert a-warn">Verifica que el promedio bimestral sea 10 antes de emitir</div>'}
+    <div class="row2">
+      <div class="field"><label>Bimestre</label><select id="doc-bim">
+        <option>Enero–Febrero 2025</option><option>Marzo–Abril 2025</option><option>Mayo–Junio 2025</option>
+        <option>Julio–Agosto 2025</option><option>Septiembre–Octubre 2025</option><option>Noviembre–Diciembre 2025</option>
+      </select></div>
+      <div class="field"><label>Logros destacados</label><input type="text" id="doc-logros"></div>
+    </div>`;
+  } else if(docTipo==="rescision"){
+    h += `<div class="alert a-danger">Notificar por escrito dentro de los 30 días siguientes al conocimiento del hecho (Art. 517 LFT)</div>
+    <div class="field"><label>Causas con fechas y documentos previos</label><textarea id="doc-falta" style="min-height:100px"></textarea></div>
+    <div class="row2">
+      <div class="field"><label>Artículos LFT</label><input type="text" id="doc-politica" value="Art. 47 LFT"></div>
+      <div class="field"><label>Liquidación / partes proporcionales</label><input type="text" id="doc-liq"></div>
+    </div>`;
+  } else if(docTipo==="vacaciones"){
+    const vacDisp = Math.max(0,s.diasVac-s.diasVacTomados);
+    h += `<div style="font-size:12px;color:var(--text3);margin-bottom:10px">Devengados: <strong>${s.diasVac}</strong> · Tomados: <strong>${s.diasVacTomados}</strong> · Disponibles: <strong>${vacDisp}</strong></div>
+    <div class="row2">
+      <div class="field"><label>Fecha inicio</label><input type="date" id="doc-vini" value="${todayISO()}"></div>
+      <div class="field"><label>Fecha regreso</label><input type="date" id="doc-vfin"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Días hábiles</label><input type="number" min="1" id="doc-vdias" value="6"></div>
+      <div class="field"><label>Propone (jefe directo)</label><input type="text" id="doc-propone"></div>
+    </div>`;
+  } else if(docTipo==="permiso"){
+    h += `<div style="font-size:12px;color:var(--text3);margin-bottom:10px">Permisos sin goce usados: <strong>${s.permisosUsados}/3</strong></div>
+    <div class="row2">
+      <div class="field"><label>Tipo</label><select id="doc-tipoperm">
+        <option>Asuntos personales (sin goce)</option>
+        <option>Fallecimiento de familiar directo (3 días c/goce)</option>
+        <option>Paternidad (4 días hábiles c/goce)</option>
+        <option>Titulación (1 día c/goce)</option>
+        <option>Ajuste de hora de entrada</option>
+      </select></div>
+      <div class="field"><label>Fecha del permiso</label><input type="date" id="doc-pfecha" value="${todayISO()}"></div>
+    </div>
+    <div class="field"><label>Motivo</label><textarea id="doc-falta"></textarea></div>
+    <div class="field"><label>Documentación presentada</label><input type="text" id="doc-docs"></div>`;
+  }
+  h += `<div class="btn-row"><button class="btn-primary" onclick="window.generarDoc()"><i class="ti ti-file-check"></i> Generar documento</button></div></div>`;
+  return h;
+}
+
+window.generarDoc = async function(){
+  const p = PERSONAL.find(x=>x.id===docPersonId);
+  if(!p){ alert("Selecciona un colaborador"); return; }
+  const tipo = docTipo;
+  const fechaFmt = fmtDate(gv("doc-fecha")||todayISO());
+  const s = STATE[p.id];
+  let texto = "";
+
+  if(tipo==="retroalimentacion"){
+    const area=gv("ret-area"),obs=gv("ret-obs"),expect=gv("ret-expect"),recom=gv("ret-recom");
+    const pol=gv("ret-politica")||"CCE-CSM-02",quien=gv("ret-quien")||"___________________";
+    texto = `CLÍNICA SANTA MARÍA\nRETROALIMENTACIÓN DE ALINEACIÓN INSTITUCIONAL\nNezahualcóyotl, Estado de México — ${fechaFmt}\n\nNATURALEZA DE ESTE DOCUMENTO\nEste documento es de carácter informativo y educativo. No constituye sanción disciplinaria ni inicia proceso de rescisión. Queda registrado como antecedente de acompañamiento.\n\nCOLABORADOR: ${p.nombre}\nPUESTO: ${p.puesto} · INGRESO: ${p.inicio}\nQUIEN ENTREGA: ${quien}\n\nÁREA DE OPORTUNIDAD: ${area||"___________________"}\n\nSITUACIÓN OBSERVADA\n${obs||"[A completar]"}\n\nEXPECTATIVA INSTITUCIONAL\n${expect||"[A completar]"}\n\nREFERENCIA NORMATIVA: ${pol}\n\nRECOMENDACIÓN\n${recom||"[A completar]"}\n\nEste reconocimiento refleja la confianza de la Clínica en tu capacidad de crecimiento. No es crítica a tu persona: es una conversación sobre comportamientos que podemos mejorar juntos.\n\n____________________________     ____________________________\n${p.nombre}                       ${quien}\nFirma de recibido                  Quien entrega\n\n____________________________\nLic. Eva Ramírez Ruíz\nDirección General y Representante Legal`;
+    await updateField(p.id,"retroalimentaciones",(s.retroalimentaciones||0)+1);
+  } else if(tipo==="amonestacion"){
+    const falta=gv("doc-falta"),pol=gv("doc-politica")||"RIT-CSM-01",eval_=gv("doc-eval")||"___________________",vez=gv("doc-vez");
+    texto = `CLÍNICA SANTA MARÍA\nAMONESTACIÓN VERBAL CON REGISTRO EN EXPEDIENTE\nNezahualcóyotl, Estado de México — ${fechaFmt}\n\nCOLABORADOR: ${p.nombre} · PUESTO: ${p.puesto} · INGRESO: ${p.inicio}\n\nDESCRIPCIÓN DE LA CONDUCTA\n${falta||"[A completar]"}\n\nFUNDAMENTO: ${pol}\n\nANTECEDENTES: ${vez||"Primera vez"}\nLa siguiente reincidencia procederá acta administrativa.\n\n____________________________     ____________________________     ____________________________\n${p.nombre}                       ${eval_}                          Lic. Eva Ramírez Ruíz\nFirma del colaborador(a)           Evaluador / Jefe directo            Dirección General`;
+    await updateField(p.id,"amonestaciones",(s.amonestaciones||0)+1);
+  } else if(tipo==="acta"){
+    const falta=gv("doc-falta"),pol=gv("doc-politica"),eval_=gv("doc-eval")||"___________________",testigo=gv("doc-testigo")||"___________________",nivel=gv("doc-nivel"),comp=gv("doc-compromiso");
+    texto = `CLÍNICA SANTA MARÍA\nACTA ADMINISTRATIVA\nNezahualcóyotl, Estado de México — ${fechaFmt}\n\nCOLABORADOR: ${p.nombre} · PUESTO: ${p.puesto} · INGRESO: ${p.inicio}\nNIVEL: ${nivel||"Primera falta grave"}\n\nHECHOS\n${falta||"[A completar]"}\n\nFUNDAMENTO: ${pol||"RIT-CSM-01 / Art. 47 LFT"}\n\nVERSIÓN DEL COLABORADOR\n_______________________________________________________________________________\n\nCOMPROMISOS\n${comp||"El colaborador se compromete a no reincidir."}\n\nLa reincidencia podrá ser causa de rescisión conforme al Artículo 47 LFT.\n\n____________________________     ____________________________     ____________________________\n${p.nombre}                       ${eval_}                          ${testigo}\nFirma del colaborador(a)           Quien aplica                       Testigo\n\n____________________________\nLic. Eva Ramírez Ruíz — Dirección General\n\nNOTA: Si se niega a firmar, constar con dos testigos (misma validez legal).`;
+    await updateField(p.id,"actas",(s.actas||0)+1);
+  } else if(tipo==="carta_compromiso"){
+    const falta=gv("doc-falta"),comp=gv("doc-compromiso"),plazo=gv("doc-plazo")||"30 días naturales",cons=gv("doc-consecuencia")||"Rescisión conforme al Art. 47 LFT";
+    texto = `CLÍNICA SANTA MARÍA\nCARTA COMPROMISO DE CAMBIO DE CONDUCTA\nNezahualcóyotl, Estado de México — ${fechaFmt}\n\nYo, ${p.nombre}, ${p.puesto}, me comprometo a:\n\nCONDUCTA A CORREGIR\n${falta||"[A completar]"}\n\nCOMPROMISOS\n${comp||"[A completar]"}\n\nPLAZO: ${plazo}\nCONSECUENCIA DE INCUMPLIMIENTO: ${cons}\n\n____________________________     ____________________________\n${p.nombre}                       Lic. Eva Ramírez Ruíz\nFirma                              Dirección General`;
+  } else if(tipo==="reconocimiento"){
+    const bim=gv("doc-bim")||"_______________",logros=gv("doc-logros");
+    texto = `CLÍNICA SANTA MARÍA\nCONSTANCIA DE RECONOCIMIENTO AL DESEMPEÑO\nNezahualcóyotl, Estado de México — ${fechaFmt}\n\nLa Dirección General otorga la presente CONSTANCIA DE RECONOCIMIENTO a:\n\n${p.nombre} — ${p.puesto}\n\nPor obtener calificación de 10 en ambas evaluaciones del período ${bim}\ncumpliendo todos los requisitos del Programa de Reconocimientos (PED-CSM-01).\n${logros?"Logros: "+logros:""}\n\nBeneficios: Tarjeta de regalo $500 MXN · Día libre pagado · Preferencia vacacional\n\n____________________________\nLic. Eva Ramírez Ruíz\nDirección General y Representante Legal — Clínica Santa María`;
+    await updateField(p.id,"reconocimientos",(s.reconocimientos||0)+1);
+    await updateField(p.id,"diasLibres",(s.diasLibres||0)+1);
+  } else if(tipo==="rescision"){
+    const falta=gv("doc-falta"),pol=gv("doc-politica")||"Art. 47 LFT",liq=gv("doc-liq");
+    texto = `CLÍNICA SANTA MARÍA\nAVISO DE RESCISIÓN DE CONTRATO\nNezahualcóyotl, Estado de México — ${fechaFmt}\n\nNombre: ${p.nombre} · Puesto: ${p.puesto} · Ingreso: ${p.inicio}\n\nCAUSAS DE RESCISIÓN\n${falta||"[A completar]"}\n\nFUNDAMENTO LEGAL: ${pol}\n${liq?"LIQUIDACIÓN: "+liq:""}\n\nLa rescisión surte efectos a partir del ${fechaFmt}.\nNotificación dentro de los 30 días siguientes al conocimiento del hecho (Art. 517 LFT).\n\n____________________________     ____________________________\n${p.nombre}                       Lic. Eva Ramírez Ruíz\nFirma de recibido                  Dirección General y Representante Legal`;
+  } else if(tipo==="vacaciones"){
+    const ini=gv("doc-vini"),fin=gv("doc-vfin"),dias=gv("doc-vdias")||"6",prop=gv("doc-propone")||"___________________";
+    texto = `CLÍNICA SANTA MARÍA\nAUTORIZACIÓN DE PERÍODO VACACIONAL\nNezahualcóyotl, Estado de México — ${fechaFmt}\n\nNombre: ${p.nombre} · Puesto: ${p.puesto}\nDías devengados: ${s.diasVac} · Tomados: ${s.diasVacTomados} · Disponibles: ${Math.max(0,s.diasVac-s.diasVacTomados)}\n\nPeríodo: ${fmtDate(ini)} al ${fmtDate(fin)}\nDías hábiles: ${dias} · Prima vacacional: 25% (Art. 80 LFT)\n\nPROPONE: ${prop}  |  AUTORIZA: Lic. Eva Ramírez Ruíz\n\n____________________________\n${p.nombre} — Firma de enterado`;
+  } else if(tipo==="permiso"){
+    const tp=gv("doc-tipoperm"),pf=gv("doc-pfecha"),mot=gv("doc-falta"),docs2=gv("doc-docs")||"Ninguna";
+    texto = `CLÍNICA SANTA MARÍA\nAUTORIZACIÓN DE PERMISO\nNezahualcóyotl, Estado de México — ${fechaFmt}\n\nNombre: ${p.nombre} · Puesto: ${p.puesto}\nTipo: ${tp||"Asuntos personales"} · Fecha: ${fmtDate(pf)}\nMotivo: ${mot||"___________________"} · Documentación: ${docs2}\nPermisos sin goce utilizados: ${s.permisosUsados}/3\n\n____________________________     ____________________________\n${p.nombre}                       Lic. Eva Ramírez Ruíz\nFirma de enterado                  Dirección General y Representante Legal`;
+  }
+
+  docActual = texto;
+  const tipoLabel = {retroalimentacion:"Retroalimentación",amonestacion:"Amonestación",acta:"Acta administrativa",carta_compromiso:"Carta compromiso",reconocimiento:"Reconocimiento",rescision:"Rescisión",vacaciones:"Vacaciones",permiso:"Permiso"}[tipo]||tipo;
+
+  try {
+    await addDoc(collection(db,"documentos"),{pid:p.id,tipo:tipoLabel,fecha:fechaFmt,texto:texto,ts:Date.now()});
+    showToast("Documento guardado en la nube");
+  } catch(e){ console.error(e); }
+
+  const el = document.getElementById("tab-documentos");
+  const prev = document.getElementById("doc-resultado");
+  const previewHtml = `<div class="card" id="doc-resultado">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <i class="ti ti-file-check" style="font-size:18px;color:var(--green)"></i>
+      <div style="font-weight:600">${tipoLabel} — ${p.nombre.split(" ")[0]}</div>
+    </div>
+    <div class="doc-preview">${esc(texto)}</div>
+    <div class="btn-row">
+      <button onclick="window.copiarDoc()"><i class="ti ti-copy"></i> Copiar texto</button>
+      <button class="btn-primary" onclick="window.imprimirDoc()"><i class="ti ti-printer"></i> Imprimir / PDF</button>
+    </div>
+  </div>`;
+  if(prev) prev.outerHTML = previewHtml;
+  else el.innerHTML += previewHtml;
+  el.scrollTop = 99999;
+};
+
+window.copiarDoc = function(){
+  if(!docActual) return;
+  navigator.clipboard.writeText(docActual).then(()=>showToast("Copiado al portapapeles"));
+};
+window.imprimirDoc = function(){
+  if(!docActual) return;
+  const w = window.open("","_blank");
+  w.document.write(`<!DOCTYPE html><html><head><title>Clínica Santa María</title>
+  <style>body{font-family:Arial,sans-serif;font-size:11px;line-height:1.8;padding:32px;white-space:pre-wrap;max-width:680px;margin:0 auto}</style>
+  </head><body>${esc(docActual)}</body></html>`);
+  w.document.close(); w.print();
+};
+
+function renderHistorial(){
+  const el = document.getElementById("tab-historial");
+  const tipoCounts = {};
+  DOCS.forEach(d => { tipoCounts[d.tipo]=(tipoCounts[d.tipo]||0)+1; });
+  let h = `<div class="metrics">
+    <div class="metric"><div class="metric-val">${DOCS.length}</div><div class="metric-lbl">Total docs</div></div>
+    <div class="metric ok"><div class="metric-val">${tipoCounts["Retroalimentación"]||0}</div><div class="metric-lbl">Retroalimentaciones</div></div>
+    <div class="metric warn"><div class="metric-val">${tipoCounts["Amonestación"]||0}</div><div class="metric-lbl">Amonestaciones</div></div>
+    <div class="metric danger"><div class="metric-val">${tipoCounts["Acta administrativa"]||0}</div><div class="metric-lbl">Actas</div></div>
+    <div class="metric ok"><div class="metric-val">${tipoCounts["Reconocimiento"]||0}</div><div class="metric-lbl">Reconocimientos</div></div>
+    <div class="metric danger"><div class="metric-val">${tipoCounts["Rescisión"]||0}</div><div class="metric-lbl">Rescisiones</div></div>
+  </div>`;
+
+  if(!DOCS.length){
+    h += `<div class="card" style="text-align:center;padding:32px;color:var(--text3)"><i class="ti ti-file-off" style="font-size:32px;display:block;margin-bottom:8px"></i>No hay documentos aún</div>`;
+  } else {
+    h += `<div class="card"><div class="sec">Todos los documentos</div>
+    <table class="tbl"><thead><tr><th>Colaborador</th><th>Tipo</th><th>Fecha</th><th></th></tr></thead><tbody>`;
+    [...DOCS].reverse().forEach(d => {
+      const per = PERSONAL.find(x=>x.id===d.pid);
+      const nom = per?per.nombre.split(" ").slice(0,2).join(" "):"—";
+      const isRetro = d.tipo==="Retroalimentación";
+      const bdg = d.tipo==="Rescisión"||d.tipo==="Acta administrativa"?"b-danger":d.tipo==="Amonestación"||d.tipo==="Carta compromiso"?"b-warn":d.tipo==="Reconocimiento"||isRetro?"b-ok":"b-info";
+      h += `<tr>
+        <td><div class="person-row"><div class="avatar" style="width:26px;height:26px;font-size:10px">${per?initials(per.nombre):"?"}</div><span>${nom}</span></div></td>
+        <td><span class="badge ${bdg}">${d.tipo}</span></td>
+        <td style="font-size:11px;color:var(--text3)">${d.fecha}</td>
+        <td><div style="display:flex;gap:4px">
+          <button onclick="window.verDocH('${d.fbId}')" style="padding:3px 8px;font-size:11px"><i class="ti ti-eye"></i></button>
+          <button onclick="window.delDocH('${d.fbId}')" style="padding:3px 8px;font-size:11px;color:var(--red)"><i class="ti ti-trash"></i></button>
+        </div></td>
+      </tr>`;
+    });
+    h += `</tbody></table></div>`;
+  }
+
+  if(docActual){
+    h += `<div class="card"><div class="sec">Documento seleccionado</div>
+    <div class="doc-preview">${esc(docActual)}</div>
+    <div class="btn-row"><button onclick="window.copiarDoc()"><i class="ti ti-copy"></i> Copiar</button>
+    <button class="btn-primary" onclick="window.imprimirDoc()"><i class="ti ti-printer"></i> Imprimir</button></div></div>`;
+  }
+  el.innerHTML = h;
+}
+
+window.verDocH = function(fbId){
+  const d = DOCS.find(x=>x.fbId===fbId);
+  if(d){ docActual = d.texto; renderHistorial(); }
+};
+window.delDocH = async function(fbId){
+  if(!confirm("¿Eliminar este documento?")) return;
+  try {
+    await deleteDoc(doc(db,"documentos",fbId));
+    showToast("Documento eliminado");
+  } catch(e){ alert("Error al eliminar"); }
+};
+
+initFirestore();
+</script>
+</body>
+</html>
